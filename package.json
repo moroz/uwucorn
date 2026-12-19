@@ -1,0 +1,63 @@
+{
+  "name": "uwucorn",
+  "version": "0.1.0",
+  "description": "A galloping unicorn cursor companion with sparkly glitter physics and a kickable dust pile.",
+  "license": "MIT",
+  "author": "Karol Moroz",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/moroz/uwucorn.git"
+  },
+  "homepage": "https://github.com/moroz/uwucorn#readme",
+  "bugs": {
+    "url": "https://github.com/moroz/uwucorn/issues"
+  },
+  "keywords": [
+    "unicorn",
+    "cursor",
+    "trail",
+    "glitter",
+    "particles",
+    "svg",
+    "animation",
+    "web-component"
+  ],
+  "type": "module",
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./element": {
+      "types": "./dist/element.d.ts",
+      "import": "./dist/element.js"
+    },
+    "./global": "./dist/uwucorn.global.js"
+  },
+  "sideEffects": [
+    "./dist/element.js",
+    "./dist/uwucorn.global.js"
+  ],
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "prepare": "node scripts/build.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test test/*.test.mjs",
+    "demo": "node scripts/serve-demo.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0",
+    "typescript": "^5.8.2"
+  }
+}
