@@ -3,24 +3,84 @@ import { mountUnicornTrail } from "./trail.js";
 import type {
   UnicornToggleController,
   UnicornToggleOptions,
+  UnicornTrailController,
   UnicornTrailOptions,
 } from "./types.js";
 
-export function createUnicornToggle(
-  options: UnicornToggleOptions = {},
-): UnicornToggleController {
-  if (typeof document === "undefined") {
-    throw new Error("createUnicornToggle() requires a browser DOM environment.");
-  }
+export interface BindToggleButtonOptions {
+  iconSize?: number;
+  label?: string;
+  titleOn?: string;
+  titleOff?: string;
+  hideWhenUnavailable?: boolean;
+  hiddenTarget?: HTMLElement;
+}
 
+export function bindToggleButton(
+  button: HTMLButtonElement,
+  trail: UnicornTrailController,
+  options: BindToggleButtonOptions = {},
+): () => void {
   const {
-    target,
-    controller: externalController,
     iconSize = 28,
     label = "Unicorn cursor trail",
     titleOn = "Hide unicorn and glitter",
     titleOff = "Show unicorn and glitter",
     hideWhenUnavailable = true,
+    hiddenTarget = button,
+  } = options;
+
+  button.setAttribute("aria-label", label);
+  let renderedEnabled: boolean | null = null;
+
+  const sync = (): void => {
+    const enabled = trail.isEnabled();
+    const available = trail.isAvailable();
+
+    button.setAttribute("aria-pressed", String(enabled));
+    button.title = enabled ? titleOn : titleOff;
+
+    if (hideWhenUnavailable) {
+      hiddenTarget.hidden = !available;
+    }
+
+    if (renderedEnabled !== enabled) {
+      renderedEnabled = enabled;
+      button.innerHTML = renderUnicornIconMarkup({ enabled, size: iconSize });
+    }
+  };
+
+  const onClick = (): void => {
+    trail.toggle();
+  };
+
+  button.addEventListener("click", onClick);
+  const unsubscribe = trail.subscribe(sync);
+  sync();
+
+  return () => {
+    button.removeEventListener("click", onClick);
+    unsubscribe();
+  };
+}
+
+export function createUnicornToggle(
+  options: UnicornToggleOptions = {},
+): UnicornToggleController {
+  if (typeof document === "undefined") {
+    throw new Error(
+      "createUnicornToggle() requires a browser DOM environment.",
+    );
+  }
+
+  const {
+    target,
+    controller: externalController,
+    iconSize,
+    label,
+    titleOn,
+    titleOff,
+    hideWhenUnavailable,
     className,
     styled = true,
     ...trailOptions
@@ -35,7 +95,6 @@ export function createUnicornToggle(
 
   const button = document.createElement("button");
   button.type = "button";
-  button.setAttribute("aria-label", label);
   button.setAttribute("data-uwucorn-toggle", "");
 
   if (className) {
@@ -43,43 +102,26 @@ export function createUnicornToggle(
   }
 
   if (styled) {
-    button.style.display = "inline-grid";
-    button.style.placeItems = "center";
-    button.style.width = "44px";
-    button.style.height = "44px";
-    button.style.padding = "0";
-    button.style.border = "0";
-    button.style.background = "transparent";
-    button.style.color = "inherit";
-    button.style.cursor = "pointer";
+    Object.assign(button.style, {
+      display: "inline-grid",
+      placeItems: "center",
+      width: "44px",
+      height: "44px",
+      padding: "0",
+      border: "0",
+      background: "transparent",
+      color: "inherit",
+      cursor: "pointer",
+    });
   }
 
-  let renderedEnabled: boolean | null = null;
-
-  const syncButton = (): void => {
-    const enabled = trail.isEnabled();
-    const available = trail.isAvailable();
-
-    button.setAttribute("aria-pressed", String(enabled));
-    button.title = enabled ? titleOn : titleOff;
-
-    if (hideWhenUnavailable) {
-      button.hidden = !available;
-    }
-
-    if (renderedEnabled !== enabled) {
-      renderedEnabled = enabled;
-      button.innerHTML = renderUnicornIconMarkup({ enabled, size: iconSize });
-    }
-  };
-
-  const onClick = (): void => {
-    trail.toggle();
-  };
-
-  button.addEventListener("click", onClick);
-  const unsubscribe = trail.subscribe(syncButton);
-  syncButton();
+  const unbind = bindToggleButton(button, trail, {
+    iconSize,
+    label,
+    titleOn,
+    titleOff,
+    hideWhenUnavailable,
+  });
 
   if (target) {
     target.appendChild(button);
@@ -93,8 +135,7 @@ export function createUnicornToggle(
     destroy(): void {
       if (destroyed) return;
       destroyed = true;
-      button.removeEventListener("click", onClick);
-      unsubscribe();
+      unbind();
       if (target && button.parentElement === target) {
         button.remove();
       }

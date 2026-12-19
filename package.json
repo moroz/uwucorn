@@ -1,6 +1,6 @@
 {
   "name": "uwucorn",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "A galloping unicorn cursor companion with sparkly glitter physics and a kickable dust pile.",
   "license": "MIT",
   "author": "Karol Moroz",
@@ -35,6 +35,14 @@
       "types": "./dist/element.d.ts",
       "import": "./dist/element.js"
     },
+    "./palettes": {
+      "types": "./dist/palettes.d.ts",
+      "import": "./dist/palettes.js"
+    },
+    "./demo": {
+      "types": "./dist/demo.d.ts",
+      "import": "./dist/demo.js"
+    },
     "./global": "./dist/uwucorn.global.js"
   },
   "sideEffects": [
@@ -50,14 +58,15 @@
     "access": "public"
   },
   "scripts": {
-    "build": "node scripts/build.mjs",
-    "prepare": "node scripts/build.mjs",
+    "dev": "vite",
+    "demo": "vite",
+    "build": "vite build && vite build --mode global && tsc -p tsconfig.build.json",
+    "prepare": "vite build && vite build --mode global && tsc -p tsconfig.build.json",
     "typecheck": "tsc --noEmit",
-    "test": "node --test test/*.test.mjs",
-    "demo": "node scripts/serve-demo.mjs"
+    "test": "node --test test/*.test.mjs"
   },
   "devDependencies": {
-    "esbuild": "^0.25.0",
-    "typescript": "^5.8.2"
+    "typescript": "^5.8.2",
+    "vite": "^6.2.0"
   }
 }

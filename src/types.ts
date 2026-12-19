@@ -1,3 +1,5 @@
+import type { UnicornGait } from "./gaits.js";
+
 export interface UnicornTrailOptions {
   /**
    * Element where the fixed overlay host is appended.
@@ -19,6 +21,10 @@ export interface UnicornTrailOptions {
    * Defaults to `DEFAULT_PALETTE`.
    */
   palette?: readonly string[];
+  /** Defaults to "auto", choosing a gait by distance from the follow target. */
+  gait?: UnicornGait;
+  /** Draw a fading rainbow behind the tail, independently of glitter. */
+  rainbow?: boolean;
   /**
    * Whether to emit sparkly glitter particles and build the bottom dust pile.
    * Defaults to `true`.
@@ -40,8 +46,7 @@ export interface UnicornTrailOptions {
    */
   maxSettledFlakes?: number;
   /**
-   * Duration of one four-beat gallop cycle in seconds.
-   * Defaults to `0.54`.
+   * Override the selected gait’s stride duration in seconds.
    */
   gallopDuration?: number;
   /**
@@ -55,6 +60,11 @@ export interface UnicornTrailOptions {
    * Defaults to `1.0`.
    */
   idleFadeDelay?: number;
+  /**
+   * Follow touch taps and drags on touchscreens.
+   * Defaults to `true`.
+   */
+  touch?: boolean;
   /**
    * Respect `(prefers-reduced-motion: reduce)`.
    * Defaults to `true`.
@@ -81,7 +91,7 @@ export interface UnicornTrailOptions {
    */
   storage?: Pick<Storage, "getItem" | "setItem"> | null;
   /**
-   * Called whenever the unicorn starts or stops galloping.
+   * Called whenever the unicorn starts or stops moving.
    */
   onRunningChange?: (running: boolean) => void;
   /**
@@ -113,7 +123,7 @@ export interface UnicornTrailController {
   isEnabled(): boolean;
   /** Whether the current environment matches the media query and motion preferences. */
   isAvailable(): boolean;
-  /** Whether the unicorn is currently galloping. */
+  /** Whether the unicorn is currently moving. */
   isRunning(): boolean;
   /** Return a snapshot of the current trail state. */
   getState(): UnicornTrailState;

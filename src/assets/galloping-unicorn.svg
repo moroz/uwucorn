@@ -1,0 +1,148 @@
+<svg
+  class="unicorn"
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 84 70"
+  width="100%"
+  height="100%"
+  overflow="visible"
+  fill="#fffdf8"
+  stroke="#291d33"
+  stroke-width="2.4"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <g transform="translate(44, 44)">
+    <g class="body">
+      <g transform="translate(-44, -44)">
+        <!-- Tail -->
+        <g transform="translate(29, 36)">
+          <g class="tail">
+            <g transform="translate(-29, -36)">
+              <path
+                fill="#f986c1"
+                d="M31 35C15 15 11 42 2 32Q4 44 14 43L9 48Q26 52 31 35Z"
+              />
+              <path
+                fill="#9d87ff"
+                d="M28 34Q22 32 14 43L9 48Q26 52 28 34Z"
+              />
+              <path
+                fill="#76dcff"
+                d="M25 35Q20 43 15 44Q18 49 31 40Z"
+              />
+            </g>
+          </g>
+        </g>
+
+        <!-- Far hind leg (Beat 1) -->
+        <g class="leg-far-hind" transform="translate(34, 46.5)" fill="#ded6f7">
+          <g class="hind-upper">
+            <path stroke="none" d="M-3.8-5L4-5L2.2 8.5A3 3 0 0 1-3.8 8.5Z" />
+            <path fill="none" d="M-3.8-4L-3.8 8.5A3 3 0 0 0 2.2 8.5L4-4" />
+            <g transform="translate(-0.8, 8.5)">
+              <g class="hind-shin">
+                <path stroke="none" d="M-3-0.5L3-0.5L2.8 5A2.8 2.8 0 0 1-2.8 5Z" />
+                <path fill="none" d="M-3 0L-2.8 5A2.8 2.8 0 0 0 2.8 5L3 0" />
+                <g transform="translate(0, 5)">
+                  <g class="hind-hoof">
+                    <path d="M-2.8 0Q0 0.7 2.8 0L3.2 3.1Q3.4 4.5 0.3 4.5Q-3 4.5-2.9 3.1Z" />
+                  </g>
+                </g>
+              </g>
+            </g>
+          </g>
+        </g>
+
+        <!-- Far front leg (Beat 3) -->
+        <g class="leg-far-front" transform="translate(52.5, 44.5)" fill="#ded6f7">
+          <g class="front-upper">
+            <path stroke="none" d="M-3.3 0A3.3 3.3 0 0 1 3.3 0L4.4 9A2.9 2.9 0 0 1-1.4 9Z" />
+            <path fill="none" d="M-3.3 0L-1.4 9A2.9 2.9 0 0 0 4.4 9L3.3 0" />
+            <g transform="translate(1.5, 9)">
+              <g class="front-shin">
+                <path stroke="none" d="M-2.9-0.5L2.9-0.5L3 6.2A2.7 2.7 0 0 1-2.4 6.2Z" />
+                <path fill="none" d="M-2.9 0L-2.4 6.2A2.7 2.7 0 0 0 3 6.2L2.9 0" />
+                <g transform="translate(0.3, 6.2)">
+                  <g class="front-hoof">
+                    <path d="M-2.7 0Q0 0.7 2.7 0L3.1 3.3Q3.3 4.7 0.3 4.7Q-2.9 4.7-2.8 3.3Z" />
+                  </g>
+                </g>
+              </g>
+            </g>
+          </g>
+        </g>
+
+        <!-- Mane and horn -->
+        <path
+          fill="#ff86b4"
+          d="M60 17Q47 5 41 16Q37 22 31 20Q31 26 35 27Q28 31 26 27Q29 43 51 35Z"
+        />
+        <path fill="#a38aff" d="M49 18Q44 30 35 27Q29 31 26 27Q29 43 51 35Z" />
+        <path fill="#74ddfa" d="M46 26Q42 35 33 33L42 42L55 30Z" />
+        <path fill="#ffcd41" d="M56 19L77 2L66 25Z" />
+        <path d="M65 12L70 14" />
+
+        <!-- Torso and head -->
+        <path
+          d="M42 33Q26 27 23 43Q22 50 32 52Q41 55 51 49Q58 46 61 34Q70 41 77 35Q85 27 68 20Q64 12 54 15L46 8Q43 14 46 21Z"
+        />
+        <path fill="#ffacd0" d="M76 25Q68 29 71 37Q83 36 79 28Z" />
+        <circle cx="76" cy="30" r=".6" />
+        <circle cx="61" cy="24" r="3.1" fill="#291d33" stroke="none" />
+        <circle cx="62" cy="23" r=".9" fill="white" stroke="none" />
+        <ellipse cx="57" cy="29" rx="3.6" ry="1.8" fill="#ffa8ba" stroke="none" />
+
+        <!-- Near hind leg (Beat 2) -->
+        <g class="leg-near-hind" transform="translate(28, 46.5)" fill="#fffdf8">
+          <g class="hind-upper">
+            <path
+              stroke="none"
+              d="M-4.5 0Q-4.5-4.4 0-4.4Q4.7-4.4 4.7 1.5L2.2 9A3.2 3.2 0 0 1-4.2 9Z"
+            />
+            <path fill="none" d="M-4.5 0.5L-4.2 9A3.2 3.2 0 0 0 2.2 9L4.4 4.8" />
+            <g transform="translate(-1, 9)">
+              <g class="hind-shin">
+                <path stroke="none" d="M-3.2-0.5L3.2-0.5L3 5.5A3 3 0 0 1-3 5.5Z" />
+                <path fill="none" d="M-3.2 0L-3 5.5A3 3 0 0 0 3 5.5L3.2 0" />
+                <g transform="translate(0, 5.5)">
+                  <g class="hind-hoof">
+                    <path d="M-3 0Q0 0.8 3 0L3.4 3.3Q3.6 4.8 0.3 4.8Q-3.2 4.8-3.1 3.3Z" />
+                  </g>
+                </g>
+              </g>
+            </g>
+          </g>
+        </g>
+
+        <!-- Near front leg (Beat 4) -->
+        <g class="leg-near-front" transform="translate(49.5, 45.5)" fill="#fffdf8">
+          <g class="front-upper">
+            <path
+              stroke="none"
+              d="M-4.2 1.5Q-4.2-4 0.2-4Q4.6-4 4.6 0.5L3.6 9.5A3.1 3.1 0 0 1-2.6 9.5Z"
+            />
+            <path fill="none" d="M-3.8 4.4L-2.6 9.5A3.1 3.1 0 0 0 3.6 9.5L4.5 1" />
+            <g transform="translate(0.5, 9.5)">
+              <g class="front-shin">
+                <path stroke="none" d="M-3.1-0.5L3.1-0.5L3.1 5.9A2.9 2.9 0 0 1-2.7 5.9Z" />
+                <path fill="none" d="M-3.1 0L-2.7 5.9A2.9 2.9 0 0 0 3.1 5.9L3.1 0" />
+                <g transform="translate(0.2, 5.9)">
+                  <g class="front-hoof">
+                    <path d="M-2.9 0Q0 0.8 2.9 0L3.3 3.4Q3.5 4.9 0.3 4.9Q-3.1 4.9-3 3.4Z" />
+                  </g>
+                </g>
+              </g>
+            </g>
+          </g>
+        </g>
+
+        <!-- Cutie mark star -->
+        <path
+          fill="#ffca3c"
+          stroke="none"
+          d="M32 36L34 40L38 42L34 44L32 48L30 44L26 42L30 40Z"
+        />
+      </g>
+    </g>
+  </g>
+</svg>

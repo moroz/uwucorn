@@ -17,6 +17,10 @@ describe("build artifacts", () => {
   for (const rel of [
     "dist/index.js",
     "dist/index.d.ts",
+    "dist/palettes.js",
+    "dist/palettes.d.ts",
+    "dist/demo.js",
+    "dist/demo.d.ts",
     "dist/element.js",
     "dist/element.d.ts",
     "dist/uwucorn.global.js",
@@ -30,6 +34,31 @@ describe("build artifacts", () => {
 });
 
 describe("SSR safety & icon markup", () => {
+  it("exports each palette as an individual SCREAMING_SNAKE_CASE constant without a DOM", async () => {
+    const palettes = await import("uwucorn/palettes");
+    assert.deepEqual(palettes.CONFETTI, DEFAULT_PALETTE);
+    assert.equal(palettes.DEFAULT_PALETTE, palettes.CONFETTI);
+    assert.deepEqual(palettes.TRANSGENDER, ["#5bcefa", "#f5a9b8", "#ffffff", "#f5a9b8", "#5bcefa"]);
+    assert.deepEqual(palettes.PRIDE, ["#e40303", "#ff8c00", "#ffed00", "#008026", "#004dff", "#750787"]);
+    assert.deepEqual(palettes.PROGRESS_PRIDE.slice(0, 6), palettes.PRIDE);
+    assert.deepEqual(palettes.INTERSEX_INCLUSIVE_PROGRESS.slice(-2), palettes.INTERSEX);
+    assert.ok(!("mountUnicornTrail" in palettes));
+    assert.ok(!("mountUnicornDemo" in palettes));
+
+    for (const [name, colors] of Object.entries(palettes)) {
+      assert.match(name, /^[A-Z][A-Z0-9_]*$/, name);
+      assert.ok(Array.isArray(colors) && colors.length >= 2, name);
+      for (const color of colors) assert.match(color, /^#[0-9a-f]{6}$/, name);
+    }
+  });
+
+  it("exposes the optional playground without requiring a DOM on import", async () => {
+    const { mountUnicornDemo } = await import("uwucorn/demo");
+    const core = await import("uwucorn");
+    assert.equal(typeof mountUnicornDemo, "function");
+    assert.ok(!("mountUnicornDemo" in core));
+  });
+
   it("imports dist/element.js safely in Node without DOM globals", async () => {
     const mod = await import("../dist/element.js");
     assert.equal(typeof mod.defineUwucornElements, "function");
@@ -202,11 +231,11 @@ function createMockEnv({ matches = true } = {}) {
         moveTo: noop,
         lineTo: noop,
         closePath: noop,
-        fill: noop,
+        fill: () => { this.fills = (this.fills ?? 0) + 1; },
         arc: noop,
         rect: noop,
         clip: noop,
-        clearRect: noop,
+        clearRect: () => { this.fills = 0; },
         setTransform: noop,
         globalAlpha: 1,
         fillStyle: "",
@@ -256,9 +285,14 @@ function createMockEnv({ matches = true } = {}) {
     removeEventListener(type, fn) {
       winListeners.get(type)?.delete(fn);
     },
-    dispatchPointerMove(clientX, clientY, pointerType = "mouse") {
+    dispatchPointerMove(clientX, clientY, pointerType = "mouse", isPrimary = true) {
       for (const fn of winListeners.get("pointermove") ?? []) {
-        fn({ clientX, clientY, pointerType });
+        fn({ clientX, clientY, pointerType, isPrimary });
+      }
+    },
+    dispatchPointerDown(clientX, clientY, pointerType = "touch", isPrimary = true) {
+      for (const fn of winListeners.get("pointerdown") ?? []) {
+        fn({ clientX, clientY, pointerType, isPrimary });
       }
     },
     requestAnimationFrame(cb) {
@@ -303,6 +337,80 @@ function createMockEnv({ matches = true } = {}) {
 }
 
 describe("browser trail & toggle lifecycle", () => {
+  it("chooses a gait by follow distance and slows down as it catches up", () => {
+    const env = createMockEnv();
+    try {
+      const trail = mountUnicornTrail({ glitter: false, followOffsetY: 100 });
+      const layer = env.body.children[0].shadowRoot.children.at(-1);
+      const svg = layer.children[0].querySelector("svg");
+      const seen = [];
+      env.mockWindow.dispatchPointerMove(100, 100);
+      env.mockWindow.flushFrame(16);
+      assert.equal(svg.getAttribute("data-gait"), "walk");
+      env.mockWindow.dispatchPointerMove(600, 100);
+      for (let t = 32; t < 1400; t += 16) {
+        env.mockWindow.flushFrame(t);
+        const gait = svg.getAttribute("data-gait");
+        if (seen.at(-1) !== gait) seen.push(gait);
+      }
+      assert.deepEqual(seen, ["gallop", "canter", "trot", "walk"]);
+      assert.equal(trail.isRunning(), false);
+      trail.destroy();
+    } finally {
+      env.restore();
+    }
+  });
+
+  it("uses gait-specific stride durations and honors explicit overrides", () => {
+    const env = createMockEnv();
+    try {
+      for (const [gait, duration] of [
+        ["walk", 1.15], ["trot", 0.76], ["canter", 0.66], ["gallop", 0.54],
+      ]) {
+        const trail = mountUnicornTrail({ gait, glitter: false });
+        const layer = env.body.children[0].shadowRoot.children.at(-1);
+        assert.equal(layer.children.length, 1);
+        const svg = layer.children[0].querySelector("svg");
+        env.mockWindow.dispatchPointerMove(100, 100);
+        env.mockWindow.flushFrame(16);
+        env.mockWindow.dispatchPointerMove(700, 100);
+        env.mockWindow.flushFrame(32);
+        assert.equal(svg.getAttribute("data-gait"), gait);
+        assert.equal(svg.style.getPropertyValue("--gallop-duration"), duration + "s");
+        trail.destroy();
+      }
+      const trail = mountUnicornTrail({ gait: "invalid", gallopDuration: 0.9 });
+      const layer = env.body.children[0].shadowRoot.children.at(-1);
+      const svg = layer.children.at(-1).querySelector("svg");
+      assert.equal(svg.getAttribute("data-gait"), "walk");
+      assert.equal(svg.style.getPropertyValue("--gallop-duration"), "0.9s");
+      trail.destroy();
+    } finally {
+      env.restore();
+    }
+  });
+
+  it("draws six bands without glitter and clears them after stopping", () => {
+    const env = createMockEnv();
+    try {
+      const trail = mountUnicornTrail({ glitter: false, rainbow: true, idleFadeDelay: Infinity });
+      const layer = env.body.children[0].shadowRoot.children.at(-1);
+      assert.equal(layer.children.length, 2);
+      const canvas = layer.children[0];
+      env.mockWindow.dispatchPointerMove(100, 100);
+      env.mockWindow.flushFrame(16);
+      env.mockWindow.dispatchPointerMove(500, 300);
+      env.mockWindow.flushFrame(32);
+      env.mockWindow.flushFrame(48);
+      assert.equal(canvas.fills, 6);
+      for (let t = 64; t < 2000; t += 16) env.mockWindow.flushFrame(t);
+      assert.equal(canvas.fills, 0);
+      trail.destroy();
+    } finally {
+      env.restore();
+    }
+  });
+
   it("mounts overlay, animates on pointermove, persists toggle state, and cleans up", () => {
     const env = createMockEnv({ matches: true });
     try {
@@ -376,6 +484,44 @@ describe("browser trail & toggle lifecycle", () => {
 
       toggle.destroy();
       assert.equal(target.children.length, 0);
+    } finally {
+      env.restore();
+    }
+  });
+
+  it("follows touch taps and drags above the touch point, and respects touch: false", () => {
+    const env = createMockEnv({ matches: true });
+    try {
+      const trail = mountUnicornTrail({ glitter: false, followOffsetY: 34 });
+      const layer = env.body.children[0].shadowRoot.children.at(-1);
+      const companion = layer.children[0];
+
+      // Non-primary touch (e.g. second pinch finger) is ignored
+      env.mockWindow.dispatchPointerDown(300, 300, "touch", false);
+      env.mockWindow.flushFrame(16);
+      assert.equal(trail.isRunning(), false);
+
+      // Primary first tap enters from the side and animates toward the tap
+      env.mockWindow.dispatchPointerDown(300, 300, "touch", true);
+      env.mockWindow.flushFrame(16);
+      env.mockWindow.flushFrame(32);
+      assert.equal(trail.isRunning(), true);
+
+      // Settle at the tapped target and verify companion sits above clientY (300 - 34 = 266, top = 266 - 24 = 242)
+      for (let t = 48; t < 1500; t += 16) env.mockWindow.flushFrame(t);
+      const match = companion.style.transform.match(/translate3d\(([^,]+)px,\s*([^,]+)px/);
+      assert.ok(match, "companion should have translate3d transform");
+      const topY = Number(match[2]);
+      assert.ok(Math.abs(topY - 242) < 2, `expected topY ~242 above touch point, got ${topY}`);
+      trail.destroy();
+
+      // touch: false ignores touch events
+      const desktopOnly = mountUnicornTrail({ glitter: false, touch: false });
+      env.mockWindow.dispatchPointerDown(400, 300, "touch", true);
+      env.mockWindow.dispatchPointerMove(500, 300, "touch", true);
+      env.mockWindow.flushFrame(16);
+      assert.equal(desktopOnly.isRunning(), false);
+      desktopOnly.destroy();
     } finally {
       env.restore();
     }

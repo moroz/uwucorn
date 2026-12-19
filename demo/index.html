@@ -3,206 +3,33 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>uwucorn demo</title>
+    <title>uwucorn playground</title>
     <style>
-      :root {
-        color-scheme: light dark;
-        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      }
-
       body {
         margin: 0;
-        min-height: 100vh;
-        display: grid;
-        place-items: center;
-        background: radial-gradient(circle at top, #1f1633, #0e0b16 70%);
-        color: #f8f5ff;
+        background: #eee8ff;
+        color: #241e2c;
+        font-family: system-ui, sans-serif;
       }
-
       main {
-        width: min(560px, calc(100vw - 2rem));
-        padding: 1.75rem;
-        border-radius: 18px;
-        background: rgba(255, 255, 255, 0.06);
-        border: 1px solid rgba(255, 255, 255, 0.14);
-        backdrop-filter: blur(12px);
-        box-shadow: 0 24px 64px rgba(0, 0, 0, 0.35);
+        width: min(1120px, 91%);
+        margin: 12vh auto;
       }
-
-      header {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 1rem;
-        margin-bottom: 1rem;
-      }
-
       h1 {
-        margin: 0;
-        font-size: 1.65rem;
-        letter-spacing: -0.02em;
-      }
-
-      p {
-        margin: 0 0 1.25rem;
-        line-height: 1.55;
-        color: #d6cceb;
-      }
-
-      .controls {
-        display: grid;
-        gap: 0.9rem;
-      }
-
-      .row {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        justify-content: space-between;
-        gap: 0.75rem;
-      }
-
-      label {
-        display: flex;
-        align-items: center;
-        gap: 0.6rem;
-        font-size: 0.95rem;
-      }
-
-      button.action {
-        padding: 0.5rem 0.9rem;
-        border-radius: 10px;
-        border: 1px solid rgba(255, 255, 255, 0.2);
-        background: rgba(255, 255, 255, 0.1);
-        color: inherit;
-        font: inherit;
-        cursor: pointer;
-      }
-
-      button.action:hover {
-        background: rgba(255, 255, 255, 0.18);
-      }
-
-      select {
-        padding: 0.4rem 0.65rem;
-        border-radius: 8px;
-        border: 1px solid rgba(255, 255, 255, 0.2);
-        background: #1a132a;
-        color: inherit;
-        font: inherit;
-      }
-
-      .status {
-        margin-top: 1.25rem;
-        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-        font-size: 0.85rem;
-        color: #b7a8d6;
+        text-align: center;
       }
     </style>
   </head>
   <body>
     <main>
-      <header>
-        <h1>uwucorn</h1>
-        <div id="toggle-slot"></div>
-      </header>
-      <p>
-        Move your cursor around the viewport to gallop and rain glitter onto the
-        bottom edge. Gallop back through the pile to kick up sparkly road dust.
-      </p>
-
-      <div class="controls">
-        <div class="row">
-          <label>
-            Scale: <strong id="scale-label">1.0x</strong>
-            <input id="scale" type="range" min="0.6" max="2" step="0.1" value="1" />
-          </label>
-          <label>
-            Palette
-            <select id="palette">
-              <option value="default">Rainbow (default)</option>
-              <option value="gold">Gold &amp; Amber</option>
-              <option value="cyber">Cyber Neon</option>
-            </select>
-          </label>
-        </div>
-
-        <div class="row">
-          <label>
-            <input id="glitter" type="checkbox" checked />
-            Glitter &amp; dust pile
-          </label>
-          <button id="clear" class="action" type="button">Clear pile</button>
-        </div>
-      </div>
-
-      <div id="status" class="status"></div>
+      <h1>uwucorn playground</h1>
+      <div id="demo"></div>
     </main>
-
     <script type="module">
-      import {
-        createUnicornToggle,
-        DEFAULT_PALETTE,
-        mountUnicornTrail,
-      } from "/dist/index.js";
-
-      const PALETTES = {
-        default: DEFAULT_PALETTE,
-        gold: ["#ffd43b", "#fab005", "#ff922b", "#fff3bf", "#ffe066"],
-        cyber: ["#ff00ff", "#00f5ff", "#7b2cbf", "#f72585", "#4cc9f0"],
-      };
-
-      const toggleSlot = document.getElementById("toggle-slot");
-      const scaleInput = document.getElementById("scale");
-      const scaleLabel = document.getElementById("scale-label");
-      const paletteSelect = document.getElementById("palette");
-      const glitterInput = document.getElementById("glitter");
-      const clearBtn = document.getElementById("clear");
-      const statusEl = document.getElementById("status");
-
-      let trail = null;
-      let toggle = null;
-
-      function updateStatus() {
-        if (!trail) return;
-        const { enabled, available, running } = trail.getState();
-        statusEl.textContent = `enabled=${enabled}  available=${available}  running=${running}`;
-      }
-
-      function rebuild() {
-        const wasEnabled = trail ? trail.isEnabled() : true;
-        toggle?.destroy();
-        trail?.destroy();
-
-        const scale = Number(scaleInput.value);
-        scaleLabel.textContent = `${scale.toFixed(1)}x`;
-
-        trail = mountUnicornTrail({
-          scale,
-          palette: PALETTES[paletteSelect.value],
-          glitter: glitterInput.checked,
-          enabled: wasEnabled,
-          mediaQuery: false,
-          storageKey: "uwucorn-demo",
-        });
-
-        trail.subscribe(updateStatus);
-
-        toggle = createUnicornToggle({
-          controller: trail,
-          target: toggleSlot,
-          hideWhenUnavailable: false,
-        });
-
-        updateStatus();
-      }
-
-      scaleInput.addEventListener("input", rebuild);
-      paletteSelect.addEventListener("change", rebuild);
-      glitterInput.addEventListener("change", rebuild);
-      clearBtn.addEventListener("click", () => trail?.clearPile());
-
-      rebuild();
+      import { mountUnicornDemo } from "/src/demo.ts";
+      mountUnicornDemo(document.querySelector("#demo"), {
+        storageKey: "uwucorn-demo",
+      });
     </script>
   </body>
 </html>

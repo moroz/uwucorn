@@ -1,0 +1,62 @@
+<div class="panel controls">
+  <label
+    >Unicorn<input type="checkbox" role="switch" id="enabled" checked
+  /></label>
+  <label
+    >Gait<span class="select"
+      ><select id="gait">
+        <option value="auto" selected>Auto</option>
+        <option value="walk">Walk</option>
+        <option value="trot">Trot</option>
+        <option value="canter">Canter</option>
+        <option value="gallop">Gallop</option>
+      </select></span
+    ></label
+  >
+  <label
+    >Scale <output for="scale" id="value">1.0×</output
+    ><input id="scale" type="range" min=".6" max="2" step=".1" value="1"
+  /></label>
+  <label
+    >Rainbow trail<input type="checkbox" role="switch" id="rainbow"
+  /></label>
+  <label
+    >Glitter<input type="checkbox" role="switch" id="glitter" checked
+  /></label>
+  <div class="picker">
+    <label for="palette">Glitter palette</label>
+    <button
+      type="button"
+      class="select"
+      id="palette"
+      aria-expanded="false"
+      aria-controls="menu"
+      aria-haspopup="dialog"
+    ></button>
+    <div id="menu" role="dialog" aria-label="Glitter palettes" hidden>
+      <input
+        id="search"
+        type="text"
+        role="combobox"
+        aria-expanded="true"
+        aria-controls="choices"
+        aria-autocomplete="list"
+        aria-label="Search palettes"
+        placeholder="Search palettes or flags…"
+        autocomplete="off"
+      />
+      <div id="choices" role="listbox" aria-label="Palettes"></div>
+      <div id="empty" role="status" hidden>No matching palettes</div>
+    </div>
+  </div>
+  <div class="colors">
+    Edit colors
+    <div id="swatches"></div>
+  </div>
+  <button type="button" id="clear">
+    <svg viewBox="0 0 24 24">
+      <path d="m14 11 7-8m-11 7 5 4-4 7-9-7ZM5 16l3-2m0 5 2-3" /></svg
+    >Clear pile
+  </button>
+</div>
+<p id="status" role="status"></p>

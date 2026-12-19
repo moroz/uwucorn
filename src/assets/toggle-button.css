@@ -1,0 +1,26 @@
+:host {
+  display: inline-block;
+  line-height: 0;
+}
+
+:host([hidden]) {
+  display: none;
+}
+
+button {
+  display: inline-grid;
+  place-items: center;
+  width: var(--uwucorn-button-size, 44px);
+  height: var(--uwucorn-button-size, 44px);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  border-radius: var(--uwucorn-button-radius, 8px);
+}
+
+button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}

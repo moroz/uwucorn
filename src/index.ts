@@ -1,3 +1,4 @@
+export type { UnicornGait } from "./gaits.js";
 export {
   createUnicornIcon,
   GALLOPING_UNICORN_SVG,
@@ -10,10 +11,10 @@ export {
   UwucornTrailElement,
   type DefineUwucornElementsOptions,
 } from "./elements.js";
+export { DEFAULT_PALETTE } from "./palettes.js";
 export { createUnicornToggle } from "./toggle.js";
 export {
   DEFAULT_MEDIA_QUERY,
-  DEFAULT_PALETTE,
   mountUnicornTrail,
   resetPersistedPile,
 } from "./trail.js";
