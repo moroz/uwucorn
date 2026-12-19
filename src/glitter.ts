@@ -79,6 +79,7 @@ export interface GlitterFieldOptions {
   persistPile: boolean;
   maxActiveParticles: number;
   maxSettledFlakes: number;
+  maxPileHeight?: number;
 }
 
 // Session-only in-memory persistence across unmount/remount.
@@ -88,8 +89,9 @@ function clamp(value: number, min: number, max: number): number {
   return value < min ? min : value > max ? max : value;
 }
 
-function getMaxPileHeight(viewportHeight: number): number {
-  return Math.min(viewportHeight * 0.26, 220);
+function getMaxPileHeight(viewportHeight: number, limit?: number): number {
+  const full = Math.max(0, viewportHeight - 16);
+  return limit === undefined ? full : clamp(limit, 0, full);
 }
 
 export function configureOverlayCanvas(canvas: HTMLCanvasElement): void {
@@ -375,6 +377,7 @@ export class GlitterField {
   private readonly persistPile: boolean;
   private readonly maxActiveParticles: number;
   private readonly maxSettledFlakes: number;
+  private readonly maxPileHeight: number | undefined;
   private vw: number;
   private vh: number;
   private emitCarry = 0;
@@ -387,6 +390,7 @@ export class GlitterField {
     this.persistPile = options.persistPile;
     this.maxActiveParticles = options.maxActiveParticles;
     this.maxSettledFlakes = options.maxSettledFlakes;
+    this.maxPileHeight = options.maxPileHeight;
 
     if (
       options.persistPile &&
@@ -543,7 +547,7 @@ export class GlitterField {
     }
     if (hoofBottomY + wakeReachY < this.vh - localPeakH - 6) return;
 
-    const maxHeight = getMaxPileHeight(this.vh);
+    const maxHeight = getMaxPileHeight(this.vh, this.maxPileHeight);
     const budget = Math.min(
       MAX_KICKED_PER_FRAME,
       this.maxActiveParticles - this.active.length,
@@ -582,6 +586,13 @@ export class GlitterField {
         }
         this.pile.flakeCount -= 1;
         adjustHeight(this.pile.heights, flake.x, -flake.size * 0.42, maxHeight);
+        // Slump flakes resting above the excavated spot so tall piles don't float.
+        const slump = flake.size * 0.55;
+        for (const other of bucket) {
+          if (other.y < flake.y) {
+            other.y = Math.min(other.y + slump, this.vh - other.size * 0.5);
+          }
+        }
         if (b < dirtyMinBin) dirtyMinBin = b;
         if (b > dirtyMaxBin) dirtyMaxBin = b;
 
@@ -634,9 +645,74 @@ export class GlitterField {
       }
     }
 
-    if (dirtyMaxBin >= dirtyMinBin && this.settledCtx) {
-      redrawSettledStrip(this.pile, this.settledCtx, dirtyMinBin, dirtyMaxBin);
+    if (dirtyMaxBin >= dirtyMinBin) {
+      // Clamp any remaining flakes in dirty bins so none float above the lowered surface.
+      for (let b = dirtyMinBin; b <= dirtyMaxBin; b++) {
+        const bucket = this.pile.bins[b];
+        if (!bucket) continue;
+        for (const flake of bucket) {
+          const surfaceY =
+            this.vh -
+            sampleHeight(this.pile.heights, flake.x) -
+            flake.size * 0.65;
+          if (flake.y < surfaceY) {
+            flake.y = Math.min(surfaceY, this.vh - flake.size * 0.5);
+          }
+        }
+      }
+      if (this.settledCtx) {
+        redrawSettledStrip(
+          this.pile,
+          this.settledCtx,
+          dirtyMinBin,
+          dirtyMaxBin,
+        );
+      }
     }
+  }
+
+  private evictNearestFlake(bucket: SettledFlake[], targetY: number): number {
+    let bestIdx = 0;
+    let bestDist = Infinity;
+    for (let i = 0; i < bucket.length; i++) {
+      const dist = Math.abs(bucket[i]!.y - targetY);
+      if (dist < bestDist) {
+        bestDist = dist;
+        bestIdx = i;
+      }
+    }
+    return bestIdx;
+  }
+
+  private evictDensestFlakeInPile(): boolean {
+    let fullest: SettledFlake[] | null = null;
+    for (const bucket of this.pile.bins) {
+      if (bucket.length >= 2 && (!fullest || bucket.length > fullest.length)) {
+        fullest = bucket;
+      }
+    }
+    if (!fullest) return false;
+
+    // Remove one flake from the tightest vertical overlap so visual coverage stays solid.
+    const sorted = fullest
+      .map((f, idx) => ({ y: f.y, idx }))
+      .sort((a, b) => a.y - b.y);
+    let removeIdx = sorted[0]!.idx;
+    let minGap = Infinity;
+    for (let i = 1; i < sorted.length; i++) {
+      const gap = sorted[i]!.y - sorted[i - 1]!.y;
+      if (gap < minGap) {
+        minGap = gap;
+        removeIdx = sorted[i - 1]!.idx;
+      }
+    }
+
+    const last = fullest.pop();
+    if (last && removeIdx < fullest.length) {
+      fullest[removeIdx] = last;
+    }
+    this.pile.flakeCount -= 1;
+    return true;
   }
 
   private bakeParticle(p: Particle): void {
@@ -656,12 +732,19 @@ export class GlitterField {
     );
     const bucket = this.pile.bins[binIdx];
     if (bucket) {
-      if (this.pile.flakeCount >= this.maxSettledFlakes && bucket.length > 0) {
-        bucket.shift();
-        this.pile.flakeCount -= 1;
+      if (this.pile.flakeCount >= this.maxSettledFlakes) {
+        if (bucket.length > 0) {
+          // Replace the flake closest in y instead of shifting the bottom foundation out.
+          const replaceIdx = this.evictNearestFlake(bucket, flake.y);
+          bucket[replaceIdx] = flake;
+        } else if (this.evictDensestFlakeInPile()) {
+          bucket.push(flake);
+          this.pile.flakeCount += 1;
+        }
+      } else {
+        bucket.push(flake);
+        this.pile.flakeCount += 1;
       }
-      bucket.push(flake);
-      this.pile.flakeCount += 1;
     }
 
     if (this.settledCtx) {
@@ -671,7 +754,7 @@ export class GlitterField {
       this.pile.heights,
       p.x,
       p.size * 0.42,
-      getMaxPileHeight(this.vh),
+      getMaxPileHeight(this.vh, this.maxPileHeight),
     );
   }
 

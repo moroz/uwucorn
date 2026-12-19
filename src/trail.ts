@@ -59,6 +59,7 @@ interface ResolvedConfig {
   persistPile: boolean;
   maxActiveParticles: number;
   maxSettledFlakes: number;
+  maxPileHeight: number | undefined;
   gait: UnicornGait;
   rainbow: boolean;
   strideDuration: number | undefined;
@@ -142,6 +143,7 @@ function mountOverlaySession(
         persistPile: config.persistPile,
         maxActiveParticles: config.maxActiveParticles,
         maxSettledFlakes: config.maxSettledFlakes,
+        maxPileHeight: config.maxPileHeight,
       })
     : null;
 
@@ -548,7 +550,11 @@ export function mountUnicornTrail(
     glitter: options.glitter ?? true,
     persistPile: options.persistPile ?? true,
     maxActiveParticles: Math.max(1, options.maxActiveParticles ?? 420),
-    maxSettledFlakes: Math.max(1, options.maxSettledFlakes ?? 5500),
+    maxSettledFlakes: Math.max(1, options.maxSettledFlakes ?? 16000),
+    maxPileHeight:
+      options.maxPileHeight === undefined
+        ? undefined
+        : Math.max(0, options.maxPileHeight),
     strideDuration:
       options.gallopDuration === undefined
         ? undefined

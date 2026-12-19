@@ -42,9 +42,14 @@ export interface UnicornTrailOptions {
   maxActiveParticles?: number;
   /**
    * Maximum settled glitter flakes kept in the pile.
-   * Defaults to `5500`.
+   * Defaults to `16000`.
    */
   maxSettledFlakes?: number;
+  /**
+   * Optional maximum height of the settled glitter pile in pixels.
+   * Defaults to the full viewport height.
+   */
+  maxPileHeight?: number;
   /**
    * Override the selected gait’s stride duration in seconds.
    */

@@ -75,6 +75,9 @@ export function parseTrailOptionsFromElement(
   const maxSettled = parseNumberAttr(el, attr("max-settled-flakes"));
   if (maxSettled !== undefined) options.maxSettledFlakes = maxSettled;
 
+  const maxPileHeight = parseNumberAttr(el, attr("max-pile-height"));
+  if (maxPileHeight !== undefined) options.maxPileHeight = maxPileHeight;
+
   const gallopDuration = parseNumberAttr(el, attr("gallop-duration"));
   if (gallopDuration !== undefined) options.gallopDuration = gallopDuration;
 

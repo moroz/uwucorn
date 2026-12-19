@@ -188,7 +188,8 @@ import { BISEXUAL, CONFETTI, CYBER_NEON } from "uwucorn/palettes";
 | `glitter` | `boolean` | `true` | Emit glitter particles and accumulate the settled dust pile. |
 | `persistPile` | `boolean` | `true` | Preserve the settled glitter pile in memory across toggles/remounts. |
 | `maxActiveParticles` | `number` | `420` | Max simultaneous airborne/sliding glitter particles. |
-| `maxSettledFlakes` | `number` | `5500` | Max settled flakes kept in the pile. |
+| `maxSettledFlakes` | `number` | `16000` | Max settled flakes kept in the pile. |
+| `maxPileHeight` | `number` | Full viewport | Optional maximum height of the glitter pile in px. |
 | `gallopDuration` | `number` | Gait default | Override the stride duration in seconds. |
 | `followOffsetY` | `number` | `34` | Vertical offset below cursor in px. |
 | `idleFadeDelay` | `number` | `1.0` | Seconds before fading out when idle (`Infinity` disables fade-out). |

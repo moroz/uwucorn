@@ -222,20 +222,25 @@ function createMockEnv({ matches = true } = {}) {
     }
     getContext() {
       const noop = () => {};
+      const drawn = [];
+      this._drawn = drawn;
       return {
         save: noop,
         restore: noop,
-        translate: noop,
+        translate: (x, y) => { this._tx = x; this._ty = y; },
         rotate: noop,
         beginPath: noop,
         moveTo: noop,
         lineTo: noop,
         closePath: noop,
-        fill: () => { this.fills = (this.fills ?? 0) + 1; },
+        fill: () => {
+          this.fills = (this.fills ?? 0) + 1;
+          if (this._ty !== undefined) drawn.push({ x: this._tx, y: this._ty });
+        },
         arc: noop,
         rect: noop,
         clip: noop,
-        clearRect: () => { this.fills = 0; },
+        clearRect: () => { this.fills = 0; drawn.length = 0; },
         setTransform: noop,
         globalAlpha: 1,
         fillStyle: "",
@@ -522,6 +527,55 @@ describe("browser trail & toggle lifecycle", () => {
       env.mockWindow.flushFrame(16);
       assert.equal(desktopOnly.isRunning(), false);
       desktopOnly.destroy();
+    } finally {
+      env.restore();
+    }
+  });
+
+  it("keeps the bottom foundation intact past maxSettledFlakes without hollowing out on kick", () => {
+    const env = createMockEnv({ matches: true });
+    try {
+      const trail = mountUnicornTrail({
+        maxSettledFlakes: 40,
+        idleFadeDelay: Infinity,
+      });
+      const layer = env.body.children[0].shadowRoot.children.at(-1);
+      const settledCanvas = layer.children[0];
+
+      // Rain lots of glitter over the same horizontal zone to exceed maxSettledFlakes
+      let t = 16;
+      for (let cycle = 0; cycle < 18; cycle++) {
+        env.mockWindow.dispatchPointerMove(cycle % 2 === 0 ? 300 : 420, 560);
+        for (let f = 0; f < 10; f++) {
+          env.mockWindow.flushFrame(t);
+          t += 16;
+        }
+      }
+      // Let all airborne particles settle into the pile
+      for (let f = 0; f < 120; f++) {
+        env.mockWindow.flushFrame(t);
+        t += 16;
+      }
+
+      // Now sweep hooves along the bottom edge to trigger kickSettled + redrawSettledStrip
+      env.mockWindow.dispatchPointerMove(260, 680);
+      env.mockWindow.flushFrame(t);
+      t += 16;
+      env.mockWindow.dispatchPointerMove(460, 680);
+      for (let f = 0; f < 25; f++) {
+        env.mockWindow.flushFrame(t);
+        t += 16;
+      }
+
+      // After redrawing the kicked strip, flakes should still reach down near the bottom (y=720)
+      assert.ok(settledCanvas._drawn.length > 0, "settled pile should still have drawn flakes");
+      const maxY = Math.max(...settledCanvas._drawn.map((pt) => pt.y));
+      assert.ok(
+        maxY >= 695,
+        `expected settled flakes to remain grounded near bottom (y>=695), got maxY=${maxY}`,
+      );
+
+      trail.destroy();
     } finally {
       env.restore();
     }
